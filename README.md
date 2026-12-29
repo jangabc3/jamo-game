@@ -20,9 +20,9 @@
 ## 화면 미리보기
 
 <table>
-  <tr><th width="33%">시작 · 모드 선택</th><th width="34%">플레이 · 낱말 완성</th><th width="33%">수집 · 낱말 도감</th></tr>
+  <tr><th width="33%">시작 화면</th><th width="34%">플레이 · 낱말 완성</th><th width="33%">수집 · 낱말 도감</th></tr>
   <tr>
-    <td><a href="assets/screenshots/01-start.png"><img src="assets/screenshots/01-start.png" width="100%" alt="한지와 붓글씨를 활용한 시작 화면과 네 가지 게임 모드"></a></td>
+    <td><a href="assets/screenshots/01-start.png"><img src="assets/screenshots/01-start.png" width="100%" alt="한지와 붓글씨를 활용한 시작 화면"></a></td>
     <td><a href="assets/screenshots/03-play.png"><img src="assets/screenshots/03-play.png" width="100%" alt="자모가 쌓인 그릇에서 낱말을 완성하고 점수를 얻는 실제 플레이 화면"></a></td>
     <td><a href="assets/screenshots/04-collected.png"><img src="assets/screenshots/04-collected.png" width="100%" alt="실제 플레이에서 모은 낱말 네 개를 보여주는 수집 도감"></a></td>
   </tr>
@@ -67,12 +67,12 @@
 | :--- | :--- |
 | **한글 물리 퍼즐** | 자음·모음·받침 결합, 겹모음·겹받침, 충돌에 따른 합성·낱말 판정 |
 | **낱말 수집·검색** | 두 글자 낱말 **62,362개**, 기본 낱말 **1,112개**, 수집 횟수·숙련도·급수 |
-| **모드와 아이템** | 일반·자동 낙하·위험선 하강·공 팽창, 지우개·폭죽·만능·가위·흔들기 |
+| **아이템** | 지우개·폭죽·만능·가위·흔들기 |
 | **숨은 낱말** | 13개 낱말에 연결된 마법 효과·한글 연출, 발견 기록과 힌트 |
 | **손맛과 피드백** | 연쇄·콤보, 낱말 완성 연출, Web Audio 효과음·배경음, 점수 공유 이미지 |
 | **오프라인 플레이** | 글꼴·물리 엔진·사전 포함 PWA, 도감·최고 점수의 로컬 저장 |
 
-사전 데이터 중 일부 낱말에 뜻풀이가 포함되어 있습니다. 끝말잇기·같은 공 대결·한 글자 낱말은 현재 설정에서 비활성화되어 있습니다.
+사전 데이터 중 일부 낱말에 뜻풀이가 포함되어 있습니다. 자동 낙하·위험선 하강·공 팽창 모드와 끝말잇기·같은 공 대결·한 글자 낱말은 현재 설정에서 비활성화되어 있습니다.
 
 ## 기술 스택
 
