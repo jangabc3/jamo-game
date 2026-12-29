@@ -104,6 +104,34 @@
 @keyframes flash { from { background-color: #F3E7C4; } }
 .dexinfo.flash { animation: flash .35s ease-out; }
 
+/* 뜻이 길어서 다 못 보여 줄 때: 정보창 전체가 '펼쳐 보기' 버튼이 돼요 */
+.dexinfo.long { position: relative; }
+.dexinfo .morego { flex: none; font-size: 12px; line-height: 20px; color: var(--seal-dk); padding: 0 8px; border-radius: 10px; background: rgba(184,50,31,.08); border: 1px solid rgba(184,50,31,.25); white-space: nowrap; }
+.dexinfo .moredef { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 11px; background: transparent; cursor: pointer; }
+.dexinfo .moredef:active { background: rgba(184,50,31,.06); }
+.dexinfo .moredef:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+
+/* --- 뜻풀이 창 --- */
+.wordsheet { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: 20px; box-sizing: border-box; background: rgba(58,45,36,.45); }
+.wordsheet[hidden] { display: none; }
+.wordsheet.in { animation: wsFade .2s ease-out both; }
+.wordsheet.in .wscard { animation: sheetIn .3s cubic-bezier(.2,.9,.3,1) both; }
+.wscard { position: relative; width: 100%; max-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 24px 22px 16px; border-radius: 14px; background: var(--paper); text-align: center;
+  border: 1.5px solid var(--line); box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px rgba(90,70,54,.28), 0 10px 28px rgba(58,45,36,.35); }
+.wscard .xbtn { position: absolute; top: 12px; right: 12px; }
+.wscard h3 { margin: 0; font: 400 58px/1 var(--brush); color: var(--ink); }
+.wsmeta { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.wsmeta .tag { font-size: 11px; line-height: 18px; padding: 0 7px; border-radius: 9px; color: #FFF8EA; background: #8A6A1E; }
+.wsbody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 2px 4px; border-top: 1px solid rgba(90,70,54,.25); text-align: left; outline: none; }
+.wsbody p { margin: 0; font-family: var(--glyph); font-size: 17px; line-height: 1.7; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.wsbody .wsmore { margin-top: 6px; font: 13.5px/1.5 var(--body); color: var(--muted); }
+.wslink { flex: none; display: grid; place-items: center; height: 44px; border-radius: 12px; border: 1.5px solid var(--seal); color: var(--seal-dk); font-size: 15px; text-decoration: none; }
+.wslink:active { background: rgba(197,57,41,.1); }
+.wslink:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.wscard .wssrc { margin: 0; font-size: 11px; color: var(--muted); }
+@keyframes wsFade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wordsheet.in, .wordsheet.in .wscard { animation: none; } }
+
 /* --- 급수표 시트 --- */
 .gradesheet { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; gap: 6px; padding: 18px 16px 22px; box-sizing: border-box; background: var(--paper); }
 .gradesheet[hidden] { display: none; }
