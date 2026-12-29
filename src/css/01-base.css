@@ -132,6 +132,7 @@ button:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 .seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .seg button { height: 40px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); font-family: var(--body); font-size: 14px; color: var(--ink); cursor: pointer; padding: 0 2px; line-height: 1.1; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg[hidden], .modehint[hidden] { display: none; }
 .modehint { font-size: 13px !important; min-height: 20px; }
 
 .brand { position: relative; display: flex; justify-content: center; align-items: center; padding: 14px 0 0; }

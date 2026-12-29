@@ -25,7 +25,7 @@ function startGame(mode) {
 }
 function finishText() {
   const m = G.mode;
-  const base = `자모게임 ${MODES[m][0]}`;
+  const base = ENABLE_MODES ? `자모게임 ${MODES[m][0]}` : '자모게임';
   if (m === 'daily') return `자모게임 같은 공 대결\n내 점수 ${G.score}점 (${rankOf(G.score)})${VS.friend ? (G.score > VS.friend ? ' · 친구를 이겼어요!' : G.score < VS.friend ? ' · 아쉽게 졌어요' : ' · 비겼어요') : ''}\n같은 공으로 나를 이겨봐! ${vsLink()}`;
   return `${base}\n${G.score}점 · ${rankOf(G.score)} · 낱말 ${G.wordsMade}개${G.maxRelay >= 2 ? ' · 끝말잇기 ' + G.maxRelay + '단어' : ''}${G.topWord ? ' · 최고 득점 낱말 ' + G.topWord : ''}\n내 점수 깰 수 있어? ${location.origin + location.pathname}`;
 }

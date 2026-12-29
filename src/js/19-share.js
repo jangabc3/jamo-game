@@ -13,7 +13,7 @@ async function makeCard() {
   x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = INKC;
   x.font = "400 150px 'Nanum Brush Script','Gowun Batang',serif"; x.fillText('자모게임', 540, 270);
   x.font = "400 34px 'Gowun Dodum',sans-serif"; x.fillStyle = '#7C6B55';
-  x.fillText(daily ? (VS.friend ? '친구와 같은 공 대결' : '같은 공 대결') : MODES[G.mode][0] + ' 모드', 540, 330);
+  x.fillText(daily ? (VS.friend ? '친구와 같은 공 대결' : '같은 공 대결') : ENABLE_MODES ? MODES[G.mode][0] + ' 모드' : '자음과 모음으로 짓는 우리말', 540, 330);
   // 급수 도장
   const rk = rankOf(G.score);
   x.save(); x.translate(540, 470); x.rotate(-.04);
