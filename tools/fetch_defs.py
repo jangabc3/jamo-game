@@ -11,6 +11,8 @@
     python3 tools/fetch_defs.py --limit 200   # 먼저 200개만 시험
     python3 tools/fetch_defs.py --workers 4   # 4개씩 동시에 받아 빠르게 (서버가 오류를 많이 내면 1~2로)
     python3 tools/fetch_defs.py --apply    # 받은 뜻을 data/dict.txt에 합치기
+    python3 tools/fetch_defs.py --long --source stdict   # '…'로 잘린 뜻만 전체 뜻으로 다시 받기 (data/defs_long_cache.json)
+    python3 tools/fetch_defs.py --long --apply           # 다시 받은 전체 뜻으로 바꾸기
 그다음 python3 tools/build.py 로 다시 빌드해요.
 키는 코드나 저장소에 넣지 말고 환경변수로만 쓰세요.
 """
@@ -21,7 +23,9 @@ DICT, CACHE = os.path.join(ROOT, 'data/dict.txt'), os.path.join(ROOT, 'data/defs
 SRC = {'opendict': 'https://opendict.korean.go.kr/api/search', 'stdict': 'https://stdict.korean.go.kr/api/search.do'}
 source = sys.argv[sys.argv.index('--source') + 1] if '--source' in sys.argv else 'opendict'
 URL = SRC[source]
-MAXLEN = 46          # 앱 용량을 위해 뜻을 이 길이로 줄여요
+LONG = '--long' in sys.argv
+if LONG: CACHE = os.path.join(ROOT, 'data/defs_long_cache.json')
+MAXLEN = 400 if LONG else 46          # 앱 용량을 위해 뜻을 이 길이로 줄여요
 
 def clean(t):
     t = html.unescape(html.unescape(t))                         # &amp;lt; 처럼 두 번 감싸진 글자를 풀어요
@@ -43,7 +47,17 @@ def fetch(url):
 
 BAD_CAT = {'인명', '지명', '문학', '책명', '작품', '인물'}          # 사람 이름·작품 이름 같은 뜻은 피해요
 
-def lookup(word, key):
+def squash(t): return re.sub(r'\([^)]*\)|\([^)]*$|\s|[‘’\'"]', '', t)       # 괄호·띄어쓰기 차이는 빼고 견줘요
+def stem(d): return squash(d.split('…')[0])                      # '…' 앞까지의 뜻
+def pick_same(old, defs):
+    """잘린 뜻과 앞부분이 똑같은 뜻만 골라요(동음이의어의 다른 뜻으로 바뀌지 않게). 없으면 None"""
+    s = stem(old)
+    for d in defs:
+        full = clean(d)
+        if len(s) >= 10 and squash(full).startswith(s): return full
+    return None
+
+def lookup(word, key, old=None):
     args = {'key': key, 'q': word, 'req_type': 'json', 'method': 'exact', 'num': 10}
     if source == 'stdict': args['type_search'] = 'search'          # 표준국어대사전 API는 이 값이 필요해요
     q = urllib.parse.urlencode(args)
@@ -59,6 +73,7 @@ def lookup(word, key):
         ss = it.get('sense')
         ss = ss if isinstance(ss, list) else [ss] if ss else []
         senses += [x for x in ss if isinstance(x, dict) and x.get('definition')]
+    if old is not None: return pick_same(old, [x['definition'] for x in senses])
     def rank(x):                                                   # 낮을수록 좋아요: 일반 명사 > 그 밖의 명사 > 나머지
         return (x.get('cat') in BAD_CAT, '명사' not in (x.get('pos') or ''), bool(x.get('cat')))
     senses.sort(key=rank)                                          # 같은 점수면 사전에 나온 순서를 지켜요
@@ -73,19 +88,24 @@ def main():
         rows, n = load_rows(), 0
         with open(DICT, 'w', encoding='utf8', newline='\n') as f:
             for w, d, t in rows:
-                if not d and cache.get(w): d, n = cache[w], n + 1
+                if LONG:
+                    if '…' in d and cache.get(w):
+                        more = re.search(r' \(외 \d+개 뜻\)$', d)
+                        d, n = cache[w] + (more.group(0) if more else ''), n + 1
+                elif not d and cache.get(w): d, n = cache[w], n + 1
                 f.write(f'{w}|{d}|{t}\n')
         print(f'{n}개 뜻을 합쳤어요'); return
     key = os.environ.get('STDICT_KEY')
     if not key: sys.exit('STDICT_KEY 환경변수에 인증 키를 넣어 주세요')
     limit = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else 10**9
-    todo = [w for w, d, t in load_rows() if not d and w not in cache][:limit]
+    old = {w: d for w, d, t in load_rows()}
+    todo = [w for w, d in old.items() if ('…' in d if LONG else not d) and w not in cache][:limit]
     print(f'받을 낱말 {len(todo)}개 (이미 받은 것 {len(cache)}개)')
     workers = int(sys.argv[sys.argv.index('--workers') + 1]) if '--workers' in sys.argv else 3   # 동시에 몇 개씩 물을지 (서버가 불안정하면 1~4)
     fails, bad_chunks, done = [], 0, 0
     t0 = time.time()
     def one(w):
-        try: return w, lookup(w, key) or '', None
+        try: return w, lookup(w, key, old[w] if LONG else None) or '', None
         except Exception as e: return w, None, str(e)[:60]
     with ThreadPoolExecutor(max_workers=workers) as ex:
         for k in range(0, len(todo), 25):                           # 25개씩 처리하고 저장해요

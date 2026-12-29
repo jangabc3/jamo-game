@@ -3,6 +3,7 @@ __pycache__/
 .DS_Store
 node_modules/
 data/defs_cache.json
+data/defs_long_cache.json
 node_modules/
 android/app/build/
 android/.gradle/
