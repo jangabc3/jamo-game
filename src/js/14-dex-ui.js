@@ -19,18 +19,27 @@ const ABOUT = {
 };
 const HINT = { made: '카드를 누르면 뜻이 나와요. 점 세 개는 얼마나 자주 만들었는지예요.', todo: '빈 칸을 누르면 초성이 보여요. 뜻 힌트도 볼 수 있어요.', magic: '봉인된 카드를 누르면 힌트를 볼 수 있어요.', find: '아는 낱말을 쳐 보세요. 한 글자만 치면 그 글자로 시작하는 낱말이 나와요.' };
 
-function dexMsg(t) { const i = $('dexInfo'); i.classList.remove('has'); i.textContent = t; }
-function dexCard(...kids) { const info = $('dexInfo'); info.innerHTML = ''; info.classList.add('has'); restart(info, 'flash'); info.append(...kids); return info; }
+function dexMsg(t) { const i = $('dexInfo'); i.classList.remove('has', 'long'); i.textContent = t; }
+function dexCard(...kids) { const info = $('dexInfo'); info.innerHTML = ''; info.classList.add('has'); info.classList.remove('long'); restart(info, 'flash'); info.append(...kids); return info; }
 function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 const tierTag = w => CORESET.has(w) ? mk('span', 'tag core', '기본') : null;
+
+const stdictUrl = w => 'https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=' + encodeURIComponent(w);
 
 function showMade(w) {
   const top = mk('div', 'itop'), m = mk('span', 'mdots m' + mastery(dex[w] || 0)); m.innerHTML = DOTS;
   top.append(mk('b', '', w)); const tg = tierTag(w); if (tg) top.append(tg);
   top.append(m, mk('small', '', (dex[w] || 0) ? dex[w] + '번 만들었어요' : '아직 못 만들었어요'));
-  if (DEF[w]) { dexCard(top, mk('p', '', DEF[w]), mk('span', 'src', '뜻 출처: 국립국어원 (CC BY-SA 2.0 KR)')); return; }
+  if (DEF[w]) {
+    const info = dexCard(top, mk('p', '', DEF[w]), mk('span', 'src', '뜻 출처: 국립국어원 (CC BY-SA 2.0 KR)')), p = info.querySelector('p');
+    if (DEF[w].includes('…') || p.scrollHeight > p.clientHeight + 8) {   // 다 못 보여 준 뜻: 누르면 창으로 펼쳐요
+      const b = mk('button', 'moredef'); b.type = 'button'; b.setAttribute('aria-label', w + ' 뜻풀이 펼쳐 보기');
+      info.classList.add('long'); top.append(mk('span', 'morego', '펼쳐 보기')); b.onclick = () => openWord(w); info.append(b);
+    }
+    return;
+  }
   const look = mk('a', 'linkbtn peek', '표준국어대사전에서 뜻 찾아보기'); look.target = '_blank'; look.rel = 'noopener noreferrer';
-  look.href = 'https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=' + encodeURIComponent(w);
+  look.href = stdictUrl(w);
   dexCard(top, mk('p', 'soft', '뜻풀이를 준비 중이에요.'), look);
 }
 function showTodo(w) {
@@ -53,6 +62,22 @@ function showMagic(w) {
   btn.onclick = () => btn.replaceWith(mk('p', '', '힌트: ' + m.hint));
   dexCard(top, btn);
 }
+
+/* ---------- 뜻풀이 창: 길어서 잘린 뜻을 펼쳐 봐요 ---------- */
+function openWord(w) {
+  const n = dex[w] || 0, meta = $('wsMeta'), body = $('wsBody'), cut = (DEF[w] || '').includes('…');
+  $('wsWord').textContent = w;
+  meta.innerHTML = ''; const tg = tierTag(w); if (tg) meta.append(tg);
+  const m = mk('span', 'mdots m' + mastery(n)); m.innerHTML = DOTS; meta.append(m, mk('span', '', n ? n + '번 만들었어요' : '아직 못 만들었어요'));
+  body.innerHTML = '';
+  const q = (DEF[w] || '').match(/^(.*?)(?: \((외 \d+개 뜻)\))?$/s);
+  body.append(mk('p', '', q[1])); if (q[2]) body.append(mk('p', 'wsmore', q[2] + '이 더 있어요'));
+  $('wsLink').href = stdictUrl(w); $('wsLink').textContent = cut ? '사전에서 나머지 뜻 보기' : '사전에서 더 보기';
+  const s = $('wordSheet'); s.hidden = false; restart(s, 'in'); body.scrollTop = 0; $('wsClose').focus();
+}
+function closeWord() { $('wordSheet').hidden = true; const b = document.querySelector('#dexInfo .moredef'); if (b) b.focus(); }
+$('wsClose').onclick = closeWord;
+$('wordSheet').addEventListener('click', e => { if (e.target === $('wordSheet')) closeWord(); });
 
 /* ---------- 급수 ---------- */
 function paintLevel() {
@@ -212,11 +237,11 @@ function openDex() {
   dexWasPlaying = G.playing;
   if (G.playing) { G.paused = true; updateItems(); }
   dexTab = dexAll().length ? 'made' : 'todo'; dexInit = '전체'; dexSel = null; $('dexQ').value = '';
-  $('gradeSheet').hidden = true; dexLeftOnly = false; $('dexBtn').classList.remove('ding');
+  $('gradeSheet').hidden = true; $('wordSheet').hidden = true; dexLeftOnly = false; $('dexBtn').classList.remove('ding');
   if (magicCount() > magicOpened().length) dexTab = 'magic';   // 새로 찾은 숨은 낱말이 있으면 그 탭부터
   $('dexOv').hidden = false; dexMsg(HINT[dexTab]); renderDex();
   restart($('dexSeal'), 'pop');
 }
-function closeDex() { if (!$('gradeSheet').hidden) { closeGrades(); return; } $('dexOv').hidden = true; if (dexWasPlaying && G.playing) { G.paused = false; G.last = 0; updateItems(); } }
+function closeDex() { if (!$('wordSheet').hidden) { closeWord(); return; } if (!$('gradeSheet').hidden) { closeGrades(); return; } $('dexOv').hidden = true; if (dexWasPlaying && G.playing) { G.paused = false; G.last = 0; updateItems(); } }
 $('dexBtn').onclick = openDex; $('dexBtn2').onclick = openDex; $('dexClose').onclick = closeDex;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dexOv').hidden) { e.stopPropagation(); closeDex(); } }, true);

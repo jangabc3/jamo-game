@@ -140,6 +140,16 @@
       <p class="gsnote">새 낱말을 하나 만들 때마다 한 칸씩 올라가요. 같은 낱말은 한 번만 세요.</p>
       <ol class="gslist" id="gradeList"></ol>
     </div>
+    <div class="wordsheet" id="wordSheet" hidden>
+      <div class="wscard" role="dialog" aria-modal="true" aria-labelledby="wsWord">
+        <button class="xbtn" id="wsClose" type="button" aria-label="뜻풀이 닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <h3 id="wsWord"></h3>
+        <div class="wsmeta" id="wsMeta"></div>
+        <div class="wsbody" id="wsBody" tabindex="0"></div>
+        <a class="wslink" id="wsLink" target="_blank" rel="noopener noreferrer"></a>
+        <p class="wssrc">뜻 출처: 국립국어원 (CC BY-SA 2.0 KR)</p>
+      </div>
+    </div>
   </div>
 </div>
 <!--SCRIPTS-->
