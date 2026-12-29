@@ -17,6 +17,24 @@ for (const sy of [...USEFUL]) {   // 낱말 글자를 만드는 중간 글자도
   const [l, v, t] = decompose(sy);
   if (t) { USEFUL.add(compose(l, v, '')); if (TSPLIT[t]) USEFUL.add(compose(l, v, TSPLIT[t][0])); }
 }
+/* 막히는 글자 막기: 앉·얽·갠처럼 짝이 거의 없는 받침 글자는 아무 때나 합쳐지지 않아요.
+   그 글자가 목표 낱말에 필요하거나, 짝이 되는 글자가 이미 그릇에 있을 때만 합쳐져요.
+   THIN_MIN = 짝이 이 수보다 적으면 '막히는 글자'로 봐요. 0이면 끄기, 키우면 더 많이 막아서 쉬워져요. */
+const THIN_MIN = 5;
+const THIN = new Map();   // 막히는 글자 → { mates: 짝 글자들, forms: 그 글자와, 받침을 더 붙여 만들 수 있는 글자들 }
+for (const sy of USEFUL) {
+  const [l, v, t] = decompose(sy); if (!t) continue;
+  const forms = [sy];
+  for (const t2 in TSPLIT) if (TSPLIT[t2][0] === t && USEFUL.has(compose(l, v, t2))) forms.push(compose(l, v, t2));   // 흘 → 흙
+  const mates = new Set(forms.flatMap(f => PARTNERS[f] || []));
+  if (mates.size < THIN_MIN) THIN.set(sy, { mates, forms });
+}
+function thinBlocked(ch) {
+  const th = THIN.get(ch); if (!th) return false;
+  const tw = activeTarget();
+  if (tw && th.forms.some(f => tw.includes(f))) return false;
+  return !G.balls.some(b => !b.g.dead && th.mates.has(b.g.ch));
+}
 function wildWord(s) {
   const ps = PARTNERS[s]; if (!ps || !ps.length) return null;
   const tw = activeTarget();
@@ -53,7 +71,7 @@ function rule(A, B) {
     if (!FINAL_OK.has(c)) return null;
     const [l, v] = decompose(s);
     const ch = compose(l, v, c);
-    if (!USEFUL.has(ch)) return null;
+    if (!USEFUL.has(ch) || thinBlocked(ch)) return null;
     return { kind: 'merge', ch, tag: 'final' };
   }
   if ((a === 'S' && b === 'V') || (a === 'V' && b === 'S')) {   // 오 + ㅏ = 와
@@ -69,7 +87,7 @@ function rule(A, B) {
     const [l, v, t] = decompose(f.ch), tc = TCOMP[t + c.ch];
     if (!tc) return null;
     const ch = compose(l, v, tc);
-    if (!USEFUL.has(ch)) return null;
+    if (!USEFUL.has(ch) || thinBlocked(ch)) return null;
     return { kind: 'merge', ch, tag: 'final' };
   }
   if ((a === 'S' || a === 'F') && (b === 'S' || b === 'F')) {
