@@ -9,6 +9,7 @@ function initWorld() {
     Bodies.rectangle(JR + 30, H / 2 - 200, 60, H * 2, { isStatic: true, friction: .1 }),
   ]);
   Events.on(G.engine, 'collisionStart', onCollide);
+  Events.on(G.engine, 'collisionActive', onTouching);
   G.balls = []; G.queue = [];
 }
 function makeBall(ch, x, y, vx = 0, vy = 0) {
@@ -43,6 +44,18 @@ function onCollide(e) {
       }
       continue;
     }
+    a.g.dead = b.g.dead = true;
+    G.queue.push({ a, b, res });
+  }
+}
+// 막혀서 못 합친 채 맞닿아 있던 두 공: 짝이 나중에 그릇에 들어오면 그때 합쳐요
+function onTouching(e) {
+  if (!G.playing) return;
+  for (const { bodyA: a, bodyB: b } of e.pairs) {
+    if (!a.g || !b.g || a.g.dead || b.g.dead || (a.g.t !== 'C' && b.g.t !== 'C')) continue;
+    if (a.g.snip && a.g.snip === b.g.snip) continue;
+    const res = rule(a.g, b.g);
+    if (!res || !THIN.has(res.ch)) continue;
     a.g.dead = b.g.dead = true;
     G.queue.push({ a, b, res });
   }
