@@ -17,17 +17,20 @@ for (const sy of [...USEFUL]) {   // 낱말 글자를 만드는 중간 글자도
   const [l, v, t] = decompose(sy);
   if (t) { USEFUL.add(compose(l, v, '')); if (TSPLIT[t]) USEFUL.add(compose(l, v, TSPLIT[t][0])); }
 }
-/* 막히는 글자 막기: 앉·얽·갠처럼 짝이 거의 없는 받침 글자는 아무 때나 합쳐지지 않아요.
+/* 막히는 글자 막기: 얻·맏·앉처럼 익숙한 낱말이 거의 없는 받침 글자는 아무 때나 합쳐지지 않아요.
    그 글자가 목표 낱말에 필요하거나, 짝이 되는 글자가 이미 그릇에 있을 때만 합쳐져요.
-   THIN_MIN = 짝이 이 수보다 적으면 '막히는 글자'로 봐요. 0이면 끄기, 키우면 더 많이 막아서 쉬워져요. */
-const THIN_MIN = 5;
+   익숙한 낱말 = 사전 등급 A·B·C (아주 낯선 D등급은 짝으로 세지 않아요).
+   익숙한 짝이 하나도 없는 글자는 낯선 짝이라도 있으면 합쳐져요(사전에 있는 낱말은 모두 만들 수 있게).
+   THIN_MIN = 익숙한 짝이 이 수보다 적으면 '막히는 글자'로 봐요. 0이면 끄기, 키우면 더 많이 막아서 쉬워져요. */
+const THIN_MIN = 3;
+const familiarMates = s => (PARTNERS[s] || []).filter(p => [s + p, p + s].some(w => WORDS.has(w) && TIER[w] !== 'D'));
 const THIN = new Map();   // 막히는 글자 → { mates: 짝 글자들, forms: 그 글자와, 받침을 더 붙여 만들 수 있는 글자들 }
 for (const sy of USEFUL) {
   const [l, v, t] = decompose(sy); if (!t) continue;
   const forms = [sy];
   for (const t2 in TSPLIT) if (TSPLIT[t2][0] === t && USEFUL.has(compose(l, v, t2))) forms.push(compose(l, v, t2));   // 흘 → 흙
-  const mates = new Set(forms.flatMap(f => PARTNERS[f] || []));
-  if (mates.size < THIN_MIN) THIN.set(sy, { mates, forms });
+  const fam = new Set(forms.flatMap(familiarMates));
+  if (fam.size < THIN_MIN) THIN.set(sy, { mates: fam.size ? fam : new Set(forms.flatMap(f => PARTNERS[f] || [])), forms });
 }
 function thinBlocked(ch) {
   const th = THIN.get(ch); if (!th) return false;
