@@ -4,6 +4,7 @@ for (const line of DICT_SRC.split('\n')) { const q = line.split('|'); if (q.leng
 const ALL = Object.keys(DEF).filter(w => [...w].every(s => isSyl(s) && validSyl(s))).sort((a, b) => a.localeCompare(b, 'ko'));
 const WORDS = new Set(ALL.filter(w => w.length === 2));
 const ENABLE_RELAY = false;   // 끝말잇기 체인 (너무 어려워서 끔)
+const ENABLE_MODES = false;   // 모드 고르기. false면 일반 모드만 나와요 (다른 모드는 다듬은 뒤 하나씩 열어요)
 const ENABLE_VS = false;      // 같은 공 대결 (끔)
 const TAP_RARE = false;      // 흔하지 않은 낱말을 눌러서 확인하는 방식 (사용 안 함)
 const ENABLE_SINGLES = false;   // 한 글자 낱말(약·눈…) 사용 여부

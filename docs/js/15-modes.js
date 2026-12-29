@@ -1,14 +1,16 @@
 
 /* ---------- 모드 / 시작 화면 ---------- */
 let pickMode = store.get('jamo-mode', 'normal');
-if (!MODES[pickMode] || pickMode === 'daily') pickMode = 'normal';
+if (!ENABLE_MODES || !MODES[pickMode] || pickMode === 'daily') pickMode = 'normal';
 function selectMode(m) {
   pickMode = m; store.set('jamo-mode', m);
   for (const b of $('modes').children) b.setAttribute('aria-pressed', String(b.dataset.m === m));
   const prev = G.mode; G.mode = m; loadBest(); G.mode = prev;
-  $('modeHint').textContent = MODES[m][1] + (G.best ? '  최고 ' + G.best : '');
+  $('modeHint').textContent = ENABLE_MODES ? MODES[m][1] + (G.best ? '  최고 ' + G.best : '') : G.best ? '최고 기록 ' + G.best + '점' : '';
+  $('modeHint').hidden = !$('modeHint').textContent;
   $('best').textContent = G.best;
 }
+$('modes').hidden = !ENABLE_MODES;
 for (const b of $('modes').children) b.onclick = () => selectMode(b.dataset.m);
 
 const VS = { key: 0, friend: 0 };
